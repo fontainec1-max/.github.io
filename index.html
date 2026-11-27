@@ -2,74 +2,320 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SimuLab AI</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: #e8f0f7;
-      text-align: center;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SimuLab AI</title>
 
-    header {
-      padding: 25px;
-      background: #182b43;
-      border-bottom: 2px solid #39bdeb;
-    }
+<style>
+* { box-sizing: border-box; }
 
-    h1 {
-      color: #39bdeb;
-      font-size: 36px;
-    }
+body {
+  margin: 0;
+  background: #101827;
+  color: #e8f0f7;
+  font-family: Arial, sans-serif;
+}
 
-    main {
-      padding: 60px 20px;
-    }
+header {
+  background: #182b43;
+  padding: 18px;
+  border-bottom: 2px solid #39bdeb;
+}
 
-    button {
-      padding: 15px 25px;
-      background: #39bdeb;
-      color: #101827;
-      border: none;
-      border-radius: 8px;
-      font-size: 17px;
-      cursor: pointer;
-    }
+header h1 {
+  color: #39bdeb;
+  margin: 0;
+}
 
-    button:hover {
-      background: #80dcff;
-    }
+header p { margin-bottom: 0; }
 
-    #message {
-      margin-top: 25px;
-      color: #39bdeb;
-    }
-  </style>
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 20px;
+}
+
+.panel {
+  background: #182b43;
+  padding: 15px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button {
+  background: #263d59;
+  color: white;
+  border: 1px solid #49627e;
+  border-radius: 7px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button.active {
+  background: #39bdeb;
+  color: #101827;
+  border-color: #39bdeb;
+}
+
+#world {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #091321;
+  border: 2px solid #39bdeb;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.info {
+  color: #9db5cc;
+  font-size: 13px;
+}
+
+#status { color: #39bdeb; }
+</style>
 </head>
 
 <body>
-  <header>
-    <h1>SimuLab AI</h1>
-    <p>Votre laboratoire de simulation virtuelle</p>
-  </header>
 
-  <main>
-    <h2>Imaginez. Construisez. Simulez.</h2>
-    <p>Créez votre propre univers et observez son évolution.</p>
+<header>
+  <h1>SimuLab AI</h1>
+  <p>Laboratoire de simulation virtuelle</p>
+</header>
 
-    <button onclick="demarrer()">Créer une simulation</button>
+<main>
 
-    <p id="message"></p>
-  </main>
+  <h2>Laboratoire 2D</h2>
+  <p>Construis ton monde et observe les éléments.</p>
 
-  <script>
-    function demarrer() {
-      document.getElementById("message").textContent =
-        "Bienvenue dans le laboratoire SimuLab AI !";
+  <section class="panel">
+    <h3>1. Catalogue des matériaux</h3>
+    <div class="tools">
+      <button class="active" onclick="choose('sand',this)">🟨 Sable</button>
+      <button onclick="choose('water',this)">🟦 Eau</button>
+      <button onclick="choose('stone',this)">⬜ Pierre</button>
+      <button onclick="choose('erase',this)">🧹 Gomme</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h3>2. Monde de simulation</h3>
+    <canvas id="world" width="600" height="360"></canvas>
+    <p class="info">
+      Utilise ta souris ou ton doigt pour placer des matériaux.
+    </p>
+  </section>
+
+  <section class="panel">
+    <h3>3. Contrôle de la simulation</h3>
+    <div class="tools">
+      <button onclick="play()">▶ Démarrer</button>
+      <button onclick="pause()">⏸ Pause</button>
+      <button onclick="clearWorld()">🗑 Effacer</button>
+    </div>
+    <p id="status">Simulation arrêtée</p>
+  </section>
+
+</main>
+
+<script>
+const canvas = document.getElementById("world");
+const ctx = canvas.getContext("2d");
+
+const W = 60;
+const H = 36;
+const SIZE = 10;
+
+let world = [];
+let selected = "sand";
+let running = false;
+let timer = null;
+let painting = false;
+
+const colors = {
+  sand: "#e8c36a",
+  water: "#399fe8",
+  stone: "#8995a3"
+};
+
+function resetWorld() {
+  world = Array.from(
+    {length: H},
+    () => Array(W).fill(null)
+  );
+  draw();
+}
+
+function choose(material, button) {
+  selected = material;
+
+  document.querySelectorAll(".tools button")
+    .forEach(b => b.classList.remove("active"));
+
+  button.classList.add("active");
+}
+
+function draw() {
+  ctx.fillStyle = "#091321";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const material = world[y][x];
+
+      if (material) {
+        ctx.fillStyle = colors[material];
+        ctx.fillRect(
+          x * SIZE,
+          y * SIZE,
+          SIZE,
+          SIZE
+        );
+      }
     }
-  </script>
+  }
+}
+
+function getPosition(event) {
+  const rect = canvas.getBoundingClientRect();
+
+  return {
+    x: Math.floor(
+      (event.clientX - rect.left) * W / rect.width
+    ),
+    y: Math.floor(
+      (event.clientY - rect.top) * H / rect.height
+    )
+  };
+}
+
+function paint(event) {
+  const pos = getPosition(event);
+
+  if (
+    pos.x < 0 || pos.x >= W ||
+    pos.y < 0 || pos.y >= H
+  ) return;
+
+  for (let dy = 0; dy < 2; dy++) {
+    for (let dx = 0; dx < 2; dx++) {
+      const x = pos.x + dx;
+      const y = pos.y + dy;
+
+      if (x >= W || y >= H) continue;
+
+      world[y][x] =
+        selected === "erase" ? null : selected;
+    }
+  }
+
+  draw();
+}
+
+canvas.addEventListener("pointerdown", event => {
+  painting = true;
+  canvas.setPointerCapture(event.pointerId);
+  paint(event);
+});
+
+canvas.addEventListener("pointermove", event => {
+  if (painting) paint(event);
+});
+
+canvas.addEventListener("pointerup", () => {
+  painting = false;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  painting = false;
+});
+
+function update() {
+  for (let y = H - 2; y >= 0; y--) {
+    for (let x = 0; x < W; x++) {
+
+      const material = world[y][x];
+
+      if (!material) continue;
+
+      if (material === "sand") {
+        if (!world[y + 1][x]) {
+          world[y + 1][x] = "sand";
+          world[y][x] = null;
+        } else {
+          const direction = Math.random() < 0.5 ? -1 : 1;
+
+          const nx = x + direction;
+
+          if (
+            nx >= 0 && nx < W &&
+            !world[y + 1][nx]
+          ) {
+            world[y + 1][nx] = "sand";
+            world[y][x] = null;
+          }
+        }
+      }
+
+      if (material === "water") {
+        if (!world[y + 1][x]) {
+          world[y + 1][x] = "water";
+          world[y][x] = null;
+        } else {
+          const direction = Math.random() < 0.5 ? -1 : 1;
+          const nx = x + direction;
+
+          if (
+            nx >= 0 && nx < W &&
+            !world[y][nx]
+          ) {
+            world[y][nx] = "water";
+            world[y][x] = null;
+          }
+        }
+      }
+    }
+  }
+
+  draw();
+}
+
+function play() {
+  if (running) return;
+
+  running = true;
+  timer = setInterval(update, 60);
+
+  document.getElementById("status").textContent =
+    "Simulation en cours...";
+}
+
+function pause() {
+  running = false;
+  clearInterval(timer);
+
+  document.getElementById("status").textContent =
+    "Simulation en pause";
+}
+
+function clearWorld() {
+  pause();
+  resetWorld();
+
+  document.getElementById("status").textContent =
+    "Monde effacé";
+}
+
+resetWorld();
+</script>
+
 </body>
 </html>
