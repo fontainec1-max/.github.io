@@ -1,0 +1,75 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SimuLab AI</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: #e8f0f7;
+      text-align: center;
+    }
+
+    header {
+      padding: 25px;
+      background: #182b43;
+      border-bottom: 2px solid #39bdeb;
+    }
+
+    h1 {
+      color: #39bdeb;
+      font-size: 36px;
+    }
+
+    main {
+      padding: 60px 20px;
+    }
+
+    button {
+      padding: 15px 25px;
+      background: #39bdeb;
+      color: #101827;
+      border: none;
+      border-radius: 8px;
+      font-size: 17px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #80dcff;
+    }
+
+    #message {
+      margin-top: 25px;
+      color: #39bdeb;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>SimuLab AI</h1>
+    <p>Votre laboratoire de simulation virtuelle</p>
+  </header>
+
+  <main>
+    <h2>Imaginez. Construisez. Simulez.</h2>
+    <p>Créez votre propre univers et observez son évolution.</p>
+
+    <button onclick="demarrer()">Créer une simulation</button>
+
+    <p id="message"></p>
+  </main>
+
+  <script>
+    function demarrer() {
+      document.getElementById("message").textContent =
+        "Bienvenue dans le laboratoire SimuLab AI !";
+    }
+  </script>
+</body>
+</html>
